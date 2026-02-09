@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model TestProfile {
+  id          String        @id @default(uuid())
+  name        String
+  targetUrl   String
+  username    String?
+  password    String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  scans       ScanSession[]
+}
+
+model ScanSession {
+  id              String          @id @default(uuid())
+  profileId       String
+  profile         TestProfile     @relation(fields: [profileId], references: [id])
+  status          String          @default("pending") // pending, running, completed, failed
+  startTime       DateTime        @default(now())
+  endTime         DateTime?
+  endpoints       Endpoint[]
+  vulnerabilities Vulnerability[]
+  logs            String?         // Store simple logs for now
+}
+
+model Endpoint {
+  id          String      @id @default(uuid())
+  scanId      String
+  scan        ScanSession @relation(fields: [scanId], references: [id])
+  method      String
+  url         String
+  statusCode  Int?
+  headers     String?     // JSON string
+  body        String?
+  discoveredAt DateTime    @default(now())
+}
+
+model Vulnerability {
+  id          String      @id @default(uuid())
+  scanId      String
+  scan        ScanSession @relation(fields: [scanId], references: [id])
+  type        String
+  severity    String      // critical, high, medium, low, info
+  description String
+  location    String?     // URL or parameter
+  evidence    String?
+  detectedAt  DateTime    @default(now())
+}

@@ -1,0 +1,5 @@
+{
+  "name": "AutoSec Explorer",
+  "description": "Autonomous Authenticated Web Security Exploration & Testing System powered by Gemini 3.",
+  "requestFramePermissions": []
+}
